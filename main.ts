@@ -513,15 +513,19 @@ class Solver {
       if (this.work > this.workLimit) return 'out';
       const g = grid.slice();
       this.applyLine(g, best.isRow, best.index, pl);
-      // Dirty the crossing lines: the placed line itself is consistent, and
-      // every crossing line holds one (maybe) changed cell.
+      // Dirty only the crossing lines whose cell this placement changed:
+      // the placed line itself is consistent by construction.
       const { w, h } = this.p;
       const dr = new Uint8Array(h);
       const dc = new Uint8Array(w);
       if (best.isRow) {
-        for (let x = 0; x < w; x++) dc[x] = 1;
+        for (let x = 0; x < w; x++) {
+          if (pl[x] !== line[x]) dc[x] = 1;
+        }
       } else {
-        for (let y = 0; y < h; y++) dr[y] = 1;
+        for (let y = 0; y < h; y++) {
+          if (pl[y] !== line[y]) dr[y] = 1;
+        }
       }
       const st = this.propagate(g, dr, dc);
       if (st === 'solved') {
